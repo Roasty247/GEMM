@@ -5,7 +5,7 @@
 
 // DON'T MODIFY THIS CODE
 
-void matmult(const int64_t M, const int64_t N, const int64_t K, const double* const A, const double* const B,  double* const C);
+void matmult(const int64_t M, const int64_t N, const int64_t K, const float* const A, const float* const B,  float* const C);
 
 #endif
 

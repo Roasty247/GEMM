@@ -4,7 +4,7 @@
 // C(i,j) += A(i,p) * B(p,j)
 
 void matmult(const int64_t M, const int64_t N, const int64_t K,
-             const double *const A, const double *const B, double *const C) {
+             const float *const A, const float *const B, float *const C) {
 
   // IJP: innermost loop is a dot product of row i of A with column j of B.
   // A is read contiguously, B is read with stride N.

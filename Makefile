@@ -9,13 +9,24 @@ RESULTS_DIR = results
 MAIN = $(SRC_DIR)/main.c
 TARGETS = matmult matmult_ijp matmult_jpi matmult_pji matmult_blocked
 
+# OpenMP: Apple clang has no OpenMP runtime of its own, so use Homebrew's
+# libomp (brew install libomp). Without it the build still works, but the
+# OpenMP pragmas are ignored and matmult runs on a single thread.
+LIBOMP := $(firstword $(wildcard /opt/homebrew/opt/libomp /usr/local/opt/libomp))
+ifneq ($(LIBOMP),)
+CFLAGS += -Xpreprocessor -fopenmp -I$(LIBOMP)/include
+LDFLAGS += -L$(LIBOMP)/lib -lomp
+else
+$(warning libomp not found: matmult will run single-threaded (brew install libomp))
+endif
+
 # Debug build for all variants
 debug: CFLAGS += -g -O0 -fsanitize=address
 debug: LDFLAGS += -fsanitize=address
 debug: $(addprefix $(BUILD_DIR)/, $(addsuffix -debug, $(TARGETS)))
 
-# Optimized build for all variants (We are using -mcpu=apple-m1 Use the right "m" (m1, m2, m3, etc.) version of the CPU)
-opt: CFLAGS += -O3 -mcpu=apple-m3 -ffast-math -funroll-loops
+# Optimized build for all variants (-mcpu=native targets the CPU of the machine that compiles)
+opt: CFLAGS += -O3 -mcpu=native -ffast-math -funroll-loops
 opt: $(addprefix $(BUILD_DIR)/, $(addsuffix -opt, $(TARGETS)))
 
 # Individual variant targets
@@ -23,7 +34,7 @@ $(BUILD_DIR)/%-debug: $(MAIN) $(SRC_DIR)/%.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(LDFLAGS) $^ -o $@
 
 $(BUILD_DIR)/%-opt: $(MAIN) $(SRC_DIR)/%.c | $(BUILD_DIR)
-	$(CC) $(CFLAGS) $^ -o $@
+	$(CC) $(CFLAGS) $(LDFLAGS) $^ -o $@
 
 $(BUILD_DIR) $(RESULTS_DIR):
 	mkdir -p $@

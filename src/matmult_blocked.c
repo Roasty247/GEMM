@@ -5,7 +5,7 @@
 
 // Block size can be overridden at compile time, e.g. -DBS=128
 #ifndef BS
-#define BS 64
+#define BS 128
 #endif
 
 static inline int64_t min64(const int64_t a, const int64_t b) {
@@ -13,7 +13,7 @@ static inline int64_t min64(const int64_t a, const int64_t b) {
 }
 
 void matmult(const int64_t M, const int64_t N, const int64_t K,
-             const double *const restrict A, const double *const restrict B, double *const restrict C) {
+             const float *const restrict A, const float *const restrict B, float *const restrict C) {
 
   // TODO: play with the block size
   const int64_t BLOCK_SIZE = BS;
@@ -33,7 +33,7 @@ void matmult(const int64_t M, const int64_t N, const int64_t K,
         for (int64_t i = ii; i < i_end; i++) {
 
           for (int64_t p = pp; p < p_end; p++) {
-            const double a = A[i * K + p];
+            const float a = A[i * K + p];
 
             for (int64_t j = jj; j < j_end; j++) {
               C[i * N + j] += a * B[p * N + j];

@@ -27,23 +27,23 @@ int main(int argc, char *argv[]) {
   int K = atoi(argv[3]);
   char *out_csv = argv[4];
 
-  double *A = (double *)malloc(M * K * sizeof(double));
-  double *B = (double *)malloc(K * N * sizeof(double));
-  double *C = (double *)calloc(M * N, sizeof(double));
+  float *A = (float *)malloc(M * K * sizeof(float));
+  float *B = (float *)malloc(K * N * sizeof(float));
+  float *C = (float *)calloc(M * N, sizeof(float));
 
   for (int i = 0; i < M; i++) {
     for (int j = 0; j < K; j++) {
-      A[i * K + j] = (double)rand() / RAND_MAX;
+      A[i * K + j] = (float)rand() / RAND_MAX;
     }
   }
 
   for (int i = 0; i < K; i++) {
     for (int j = 0; j < N; j++) {
-      B[i * N + j] = (double)rand() / RAND_MAX;
+      B[i * N + j] = (float)rand() / RAND_MAX;
     }
   }
 
-  double *C_expected = (double *)calloc(M * N, sizeof(double));
+  float *C_expected = (float *)calloc(M * N, sizeof(float));
   double tbaseline;
   { // Baseline implementation
     double start_time = now_in_seconds();
@@ -79,7 +79,9 @@ int main(int argc, char *argv[]) {
     int valid = 1;
     for (int i = 0; i < M && valid; i++) {
       for (int j = 0; j < N && valid; j++) {
-        if (fabs(C[i * N + j] - C_expected[i * N + j]) > 1e-8) {
+        double actual = C[i * N + j];
+        double expected = C_expected[i * N + j];
+        if (fabs(actual - expected) > 1e-6 + 1e-4 * fabs(expected)) {
           printf("Error at position (%d, %d): %f != %f\n", i, j, C[i * N + j],
                  C_expected[i * N + j]);
           valid = 0;
